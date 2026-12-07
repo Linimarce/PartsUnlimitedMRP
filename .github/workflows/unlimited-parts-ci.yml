@@ -18,22 +18,44 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup Java 8
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
 
+      - name: Ensure JAVA_HOME         # страховка: Gradle должен видеть Java
+        shell: pwsh
+        run: |
+          if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
+            $java = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Java*" -Directory -Recurse -ErrorAction SilentlyContinue |
+                    Where-Object { Test-Path (Join-Path $_.FullName 'bin\java.exe') } |
+                    Sort-Object FullName -Descending |
+                    Select-Object -First 1
+            if (-not $java) {
+              Write-Error "JDK не найден в кэше runner'а"
+              exit 1
+            }
+            Add-Content -Path $env:GITHUB_ENV -Value "JAVA_HOME=$($java.FullName)"
+            Add-Content -Path $env:GITHUB_PATH -Value "$($java.FullName)\bin"
+            Write-Host "JAVA_HOME выставлен: $($java.FullName)"
+          } else {
+            Write-Host "JAVA_HOME уже корректен: $env:JAVA_HOME"
+          }
+
       - name: Build OrderService
+        shell: pwsh
         run: |
           cd src\Backend\OrderService
           .\gradlew.bat build --no-daemon
 
       - name: Build IntegrationService
+        shell: pwsh
         run: |
           cd src\Backend\IntegrationService
           .\gradlew.bat build --no-daemon
 
       - name: Build Clients (mrp.war)
+        shell: pwsh
         run: |
           cd src\Clients
           .\gradlew.bat build --no-daemon
@@ -46,9 +68,9 @@ jobs:
             src/Backend/OrderService/build/libs/*.jar
             src/Backend/IntegrationService/build/libs/*.jar
             src/Clients/build/libs/*.war
-          retention-days: 30
+          retention-days: 30            # вкладка Retention
 
-      - name: Publish test results
+      - name: Publish test results      # аналог вкладки Tests
         uses: actions/upload-artifact@v4
         with:
           name: test-results
