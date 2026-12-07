@@ -33,6 +33,7 @@ jobs:
           } else {
             $dirs = @()
             if ($env:RUNNER_TOOL_CACHE) { $dirs += $env:RUNNER_TOOL_CACHE }
+            $dirs += 'S:\agents\actions-runner\_work\_tool'
             $dirs += 'C:\Program Files\Eclipse Adoptium'
             $dirs += 'C:\Program Files\Java'
             $exe = $null
