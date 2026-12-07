@@ -24,7 +24,7 @@ jobs:
           java-version: '8'
 
       - name: Ensure JAVA_HOME         # страховка: Gradle должен видеть Java
-        shell: pwsh
+        shell: powershell
         run: |
           if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
             $java = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Java*" -Directory -Recurse -ErrorAction SilentlyContinue |
@@ -43,19 +43,19 @@ jobs:
           }
 
       - name: Build OrderService
-        shell: pwsh
+        shell: powershell
         run: |
           cd src\Backend\OrderService
           .\gradlew.bat build --no-daemon
 
       - name: Build IntegrationService
-        shell: pwsh
+        shell: powershell
         run: |
           cd src\Backend\IntegrationService
           .\gradlew.bat build --no-daemon
 
       - name: Build Clients (mrp.war)
-        shell: pwsh
+        shell: powershell
         run: |
           cd src\Clients
           .\gradlew.bat build --no-daemon
