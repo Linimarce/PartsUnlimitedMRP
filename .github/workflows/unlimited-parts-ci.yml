@@ -1,0 +1,56 @@
+name: Unlimited Parts-MRP-CI
+
+on:
+  push:
+    branches: [ master ]   # Enable continuous integration
+  workflow_dispatch:       # аналог Save & queue — ручной запуск
+
+env:
+  BuildConfiguration: Release   # вкладка Variables
+
+jobs:
+  build:
+    name: Agent job 1
+    runs-on: [ self-hosted, Windows ]   # метки вашего runner'а из лабы 4.0
+    timeout-minutes: 60                 # вкладка Options
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build OrderService
+        run: |
+          cd src\Backend\OrderService
+          .\gradlew.bat build --no-daemon
+
+      - name: Build IntegrationService
+        run: |
+          cd src\Backend\IntegrationService
+          .\gradlew.bat build --no-daemon
+
+      - name: Build Clients (mrp.war)
+        run: |
+          cd src\Clients
+          .\gradlew.bat build --no-daemon
+
+      - name: Publish artifact (drop)
+        uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: |
+            src/Backend/OrderService/build/libs/*.jar
+            src/Backend/IntegrationService/build/libs/*.jar
+            src/Clients/build/libs/*.war
+          retention-days: 30
+
+      - name: Publish test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/build/test-results/**/*.xml'
+          retention-days: 30
