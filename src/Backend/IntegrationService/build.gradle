@@ -1,6 +1,9 @@
 buildscript {
     repositories {
+        maven { url "https://maven.aliyun.com/repository/public" }
+        mavenLocal()      
         mavenCentral()
+
     }
     dependencies {
         classpath("org.springframework.boot:spring-boot-gradle-plugin:1.2.2.RELEASE")
@@ -18,7 +21,10 @@ jar {
 }
 
 repositories {
+    maven { url "https://maven.aliyun.com/repository/public" }
+    mavenLocal()     
     mavenCentral()
+
 }
 
 dependencies {
@@ -30,5 +36,5 @@ dependencies {
 }
 
 task wrapper(type: Wrapper) {
-    gradleVersion = '1.11'
+    gradleVersion = '2.14.1'
 }
